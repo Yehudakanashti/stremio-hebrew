@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-25T23:47:48Z",
+ "generatedAt": "2026-11-30T02:50:19Z",
  "source": "https://remuxdb.1632022.xyz",
  "ok": {
   "tt21692408": {
@@ -355,6 +355,42 @@
      "v": "1920x1080 h264"
     }
    ]
+  },
+  "tt1185616": {
+   "n": "Waltz with Bashir",
+   "y": 2008,
+   "r": [
+    {
+     "h": "7833a14169c20ac107d15e903da7f1909efadc54",
+     "n": "Waltz.With.Bashir.2008.1080p.BluRay.x265-RBG.mp4",
+     "mb": 1441,
+     "v": "1920x1080 hevc"
+    },
+    {
+     "h": "b38aead2a166bdb3fd097a6f35e3d658c93b4242",
+     "n": "Waltz with Bashir 2008 1080p WEB AV1 10bit HEB ENG-DKong.mkv",
+     "mb": 874,
+     "v": "1920x1080 av1"
+    },
+    {
+     "h": "d3db1ebf70c91556ce9964b3bf18805766b32fb2",
+     "n": "Waltz With Bashir [2008] 1080p Hybrid BDRip x265 DTS-HD MA 5.1 Kira [SEV].mkv",
+     "mb": 12908,
+     "v": "1920x1080 hevc"
+    },
+    {
+     "h": "9582eb95abc2355085534001bda5ad46b30a4e5d",
+     "n": "Waltz with Bashir [2008] 1080p.mkv",
+     "mb": 5177,
+     "v": "1920x1080 h264"
+    },
+    {
+     "h": "03bfe930011f826976a6d0240541172bab062abc",
+     "n": "Waltz.With.Bashir.2008.1080p.BluRay.x265-RARBG.mp4",
+     "mb": 1441,
+     "v": "1920x1080 hevc"
+    }
+   ]
   }
  },
  "notDefault": [
@@ -379,6 +415,7 @@
   "6fbed6c7fe53fa35c4be5a1bec4eb74b2c95f539",
   "7af3de0ae90e6bf5a40e94f6b5aba6f7503aa4dc",
   "7b21438b26e3652cc09f0c0c6f3ec8b6419807a0",
+  "7ea0f2fdc02b73297b04d081ca69edb9a36460e7",
   "8567337f9a472359b18bb723f2cf3674fd0ea7e1",
   "90d8aea9397c964ddf935e5ae8afaf662ecb3692",
   "9a05c4260fc529ca16fc7f98ea4db50f393b5578",
