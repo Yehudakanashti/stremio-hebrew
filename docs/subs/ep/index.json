@@ -1,0 +1,13 @@
+{
+ "generatedAt": "2026-12-19T20:20:28Z",
+ "note": "Hebrew subtitles made by us for titles with no Hebrew anywhere. Key = Stremio video id. url is relative to the site root.",
+ "items": {
+  "tt47723123:1:1": {
+   "url": "subs/ep/tt47723123-1-1.he.vtt",
+   "srt": "subs/ep/tt47723123-1-1.he.srt",
+   "name": "Esref Tek S01E01",
+   "source": "English machine subtitles from SubtitleCat (WEB-DLRip720p), translated to Hebrew by Claude on 2026-12-19",
+   "timing": "Prime Video WEB-DL, 1:51:54"
+  }
+ }
+}

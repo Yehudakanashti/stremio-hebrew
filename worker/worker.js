@@ -6,6 +6,7 @@ const HE_URL = 'https://yehudakanashti.github.io/stremio-hebrew/he.json';
 const SUBS_URL = 'https://yehudakanashti.github.io/stremio-hebrew/subs/index.json';
 const YT_URL = 'https://yehudakanashti.github.io/stremio-hebrew/yt.json';
 const DUB_URL = 'https://yehudakanashti.github.io/stremio-hebrew/dub.json';
+const EPSUBS_URL = 'https://yehudakanashti.github.io/stremio-hebrew/subs/ep/index.json';
 const CINEMETA = 'https://v3-cinemeta.strem.io';
 // Public TMDB addon with the Hebrew (he-IL) config: TMDB's own Hebrew text, no key needed.
 const TMDB_HE = 'https://tmdb.elfhosted.com/%7B%22language%22%3A%22he-IL%22%7D';
@@ -76,11 +77,11 @@ function legacyPick(catId, list) {
 
 const MANIFEST = {
   id: 'org.kanashti.hebrew-catalog',
-  version: '3.3.0',
+  version: '3.4.0',
   name: 'עם עברית',
   description: 'סרטים וסדרות עם כתוביות בעברית בלבד, בעיצוב של נטפליקס: שורת סרטים בדיבוב עברית מלא (לא כתוביות), כרטיסים רחבים, טופ 10, פנינים נסתרות וקלאסיקות, עם שם, תקציר וטריילר מתורגם. מתעדכן אוטומטית כל 3 שעות.',
   logo: 'https://i0.wp.com/kodibeginner.com/wp-content/uploads/2020/10/ktuvit-me.jpg?w=300&ssl=1',
-  resources: ['catalog', 'meta', 'stream'],
+  resources: ['catalog', 'meta', 'stream', 'subtitles'],
   types: ['movie', 'series'],
   idPrefixes: ['tt'],
   // Home order: dubbed row first (his nephews), cinema row, then the series rows, then the rest of the movie rows.
@@ -319,6 +320,25 @@ async function loadSubs() {
   return subsCache;
 }
 
+let epSubsCache = { at: 0, items: {} };
+
+// docs/subs/ep/index.json: Hebrew subtitle files we made ourselves for whole episodes or films that have no Hebrew anywhere
+// (first case: Esref Tek S01E01, 19.12.26). Keys are Stremio video ids: tt47723123:1:1 for an episode, tt1234567 for a film.
+async function loadEpSubs() {
+  if (Date.now() - epSubsCache.at < INDEX_TTL_MS && epSubsCache.at) return epSubsCache;
+  try {
+    const r = await fetch(EPSUBS_URL, { cf: { cacheTtl: 300, cacheEverything: true } });
+    if (r.ok) epSubsCache = { at: Date.now(), items: (await r.json()).items || {} };
+    else epSubsCache.at = Date.now();
+  } catch { epSubsCache.at = Date.now(); }
+  return epSubsCache;
+}
+async function episodeSubtitles(videoId) {
+  const e = (await loadEpSubs()).items[videoId];
+  if (!e || !e.url) return [];
+  return [{ id: `he-${videoId}`, lang: 'heb', url: e.url.startsWith('http') ? e.url : `${SITE_URL}${e.url}` }];
+}
+
 // One trailer stream per title, best available: subtitled distributor trailer (TMDB he-IL), then a found YouTube one,
 // then Cinemeta's English trailer with our Hebrew .vtt, then plain English.
 async function trailerStreams(type, id) {
@@ -460,6 +480,15 @@ export default {
         return json({ meta });
       } catch (e) {
         return json({ meta: null, error: e.message }, 502);
+      }
+    }
+    // Stremio asks /subtitles/<type>/<videoId>/<extra>.json; the extra (videoHash, filename) is ignored, our files fit the WEB-DL timing.
+    const sb = p.match(/^\/subtitles\/(movie|series)\/(tt\d+(?::\d+:\d+)?)(?:\/(.*?))?\.json$/);
+    if (sb) {
+      try {
+        return json({ subtitles: await episodeSubtitles(sb[2]) });
+      } catch (e) {
+        return json({ subtitles: [], error: e.message }, 502);
       }
     }
     const ms = p.match(/^\/stream\/(movie|series)\/(tt\d+)(?::\d+:\d+)?\.json$/);
