@@ -339,6 +339,11 @@ async function checkSource(base, type, id) {
   } catch { return null; }
 }
 
+// Hebrew subtitles we made ourselves and serve from docs/subs/ep (worker resource 'subtitles'): a title with one counts as
+// Hebrew with the source 'own', so it enters the rows even when no addon has anything for it (first: Esref Tek, 19.12.26).
+let OWN_SUBS = new Set();
+try { OWN_SUBS = new Set(Object.keys(JSON.parse(fs.readFileSync('docs/subs/ep/index.json', 'utf8')).items || {}).map(k => k.split(':')[0])); } catch { /* none yet */ }
+
 const SRC_STATS = {};
 // a source that fails 20 titles in a row is skipped for the rest of the run: the dead Ktuvit addon (504 since 1.11.26)
 // held every check for its 15 s timeout, so a 70-minute run checked only ~2,000 titles
@@ -357,13 +362,15 @@ async function checkHebrew(e) {
   const sources = names.filter((n, i) => results[i] === true);
   // a film on ktuvit.me's own list has subtitles there even while the Ktuvit addon is down (it answered 504 from 1.11.26)
   if (e.ktuvitFiles > 0 && !sources.includes('ktuvit')) sources.push('ktuvit');
-  return { hasHebrew: sources.length > 0, sources, allFailed: results.every(r => r === null) };
+  if (OWN_SUBS.has(e.id)) sources.push('own');
+  return { hasHebrew: sources.length > 0, sources, allFailed: results.every(r => r === null) && sources.length === 0 };
 }
 
 const isRecent = e => Number(e.year) >= new Date().getFullYear() - 1;
 
 function needsCheck(e, now) {
   if (!e.checkedAt) return true;
+  if (OWN_SUBS.has(e.id) && !(e.sources || []).includes('own')) return true;  // our own file was just added: pick it up this run
   const age = now - e.checkedAt;
   if (e.allFailed) return age > 3600e3;
   if (e.hasHebrew) return age > RECHECK_HAS_MS;
